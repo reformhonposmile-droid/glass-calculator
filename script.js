@@ -3,18 +3,23 @@ const form = document.querySelector(".composer");
 const input = document.querySelector("#messageInput");
 const quickActions = document.querySelectorAll("[data-question]");
 
-const floatImage = "float-icon.png";
+const floatImage = "assets/float-icon.png";
 const products = window.FLOAT_PRODUCTS || [];
 const qaItems = window.FLOAT_QA || [];
 let lastDiscussedProduct = null;
 let waitingForCatalogProduct = false;
 const FLOAT_TYPING_SPEED = 42;
 const productLinks = [
-  { label: "ペアマルチレイボーグ", href: "product-catalog.html?v=20260603-images#pairmulti-rayborg" },
-  { label: "ペアマルチスーパー", href: "product-catalog.html?v=20260603-images#pairmulti-super" },
+  { label: "ペアマルチLow-E", href: "product-catalog.html?v=20260604-low-e#pairmulti-low-e" },
+  { label: "ペアマルチLowE", href: "product-catalog.html?v=20260604-low-e#pairmulti-low-e" },
+  { label: "エクセルクリア", href: "product-catalog.html?v=20260604-low-e#pairmulti-low-e" },
+  { label: "クールグリーン", href: "product-catalog.html?v=20260604-low-e#pairmulti-low-e" },
+  { label: "レイボーグ", href: "product-catalog.html?v=20260604-low-e#pairmulti-low-e" },
+  { label: "ペアマルチレイボーグ", href: "product-catalog.html?v=20260604-low-e#pairmulti-low-e" },
+  { label: "ペアマルチスーパー", href: "product-catalog.html?v=20260604-low-e#pairmulti-low-e" },
   { label: "スペーシア クール", href: "product-catalog.html?v=20260603-images#spacea-cool" },
   { label: "スペーシアクール", href: "product-catalog.html?v=20260603-images#spacea-cool" },
-  { label: "ペアマルチEA", href: "product-catalog.html?v=20260603-images#pairmulti-ea" },
+  { label: "ペアマルチEA", href: "product-catalog.html?v=20260604-low-e#pairmulti-low-e" },
   { label: "フロート板ガラス", href: "product-catalog.html?v=20260603-images#float-glass" },
   { label: "フロートガラス", href: "product-catalog.html?v=20260603-images#float-glass" },
   { label: "透明ガラス", href: "product-catalog.html?v=20260603-images#float-glass" },
@@ -231,6 +236,9 @@ function getProductReply(normalizedQuestion) {
     return catalogLinkReply;
   }
 
+  const renewalReply = getLowERenewalReply(normalizedQuestion);
+  if (renewalReply) return renewalReply;
+
   const shatteredGlassReply = getShatteredGlassReply(normalizedQuestion);
   if (shatteredGlassReply) {
     return shatteredGlassReply;
@@ -353,6 +361,39 @@ function getProductReply(normalizedQuestion) {
   }
 
   return getQaReply(normalizedQuestion);
+}
+
+function getLowERenewalReply(question) {
+  const rayborg = question.includes("レイボーグ");
+  const superGlass = question.trim() === "スーパー" || question.includes("ペアマルチスーパー") ||
+    (question.includes("スーパー") && question.includes("ガラス"));
+  const ea = question.includes("ペアマルチea") || /(^|[^a-z0-9])ea([^a-z0-9]|$)/.test(question);
+  const newName = /ペアマルチlow-?e/.test(question);
+  const excel = question.includes("エクセルクリア");
+  const green = question.includes("クールグリーン");
+  if (!rayborg && !superGlass && !ea && !newName && !excel && !green) return "";
+
+  if (excel || green) {
+    const details = excel && green
+      ? "エクセルクリアは日射取得型で冬の日差しを活かすタイプ、クールグリーンは日射遮蔽型で夏の日射熱を抑えるタイプだよ。"
+      : excel
+        ? "エクセルクリアは住宅用ペアマルチLow-Eの日射取得型だよ。室内側にLow-E膜を配置し、冬の日差しを活かしながら暖房熱を逃がしにくくするよ。"
+        : "クールグリーンは住宅用ペアマルチLow-Eの日射遮蔽型だよ。室外側のガラスにLow-E膜を配置し、夏の日射熱を抑えやすくするよ。";
+    return details + "\nどちらも中空層を持つ複層ガラスだよ。寸法や性能は構成によって変わるので、住宅用カタログの性能表を確認してね。";
+  }
+  if (newName && !rayborg && !superGlass && !ea && ["寸法", "サイズ", "厚さ", "性能表"].some((word) => question.includes(word))) {
+    return "住宅用ペアマルチLow-Eのカタログでは、通常受注最大寸法は構成により2,418×1,758mmまたは2,408×1,748mm、最小は350×200mmだよ。中空層の厚さや構成によって面積制限があるので、品種表で確認してね。";
+  }
+
+  const mappings = [];
+  if (rayborg) mappings.push("レイボーグ（グリーンS）は、クールグリーン（Low-E室外仕様）");
+  if (superGlass) mappings.push("スーパーは、グリーンSならクールグリーン、クリアSならエクセルクリア（いずれもLow-E室内仕様）");
+  const intro = mappings.length
+    ? `日本板硝子では2026年10月受注分から、${mappings.join("、")}としてペアマルチLow-Eに名称を切り替える予定だよ。住宅用のこれらの切替では性能・色は従来と同じと案内されているよ。`
+    : ea
+      ? "ペアマルチEAは、原則2026年9月末受注分で販売終了予定だよ。新しいペアマルチLow-Eのどの仕様が適切かは、用途や性能を確認して選ぼう。"
+      : "ペアマルチLow-Eは、住宅からビルまで使われるLow-E複層ガラスだよ。断熱や日射の取り込み方、色に応じて品種を選べるよ。";
+  return intro + "\n原則2026年10月から順次切替だよ。継続物件の旧品受注や個別の構成・寸法はメーカーに確認してね。";
 }
 
 function getCatalogLinkReply(normalizedQuestion) {
@@ -915,14 +956,14 @@ function getRoomRecommendationReply(normalizedQuestion) {
       productName: "ソノグラス",
       main: "ソノグラス",
       reason: "眠る部屋は外の音が気になりやすいから、騒音対策をしたいならソノグラスが候補になる。",
-      extra: "寒さや結露も困っているなら、断熱系のスペーシアやペアマルチスーパーも一緒に比較しよう。",
+      extra: "寒さや結露も困っているなら、スペーシアやペアマルチLow-Eのエクセルクリアも比較しよう。",
     },
     {
       words: ["キッチン", "台所"],
       productName: "ペアマルチ",
       main: "ペアマルチ",
       reason: "まずは基本の断熱と結露軽減を見やすい。外からの視線が気になる窓なら型ガラスも候補だね。",
-      extra: "西日や暑さが強いキッチンなら、遮熱系のスペーシア クールやペアマルチレイボーグも見たい。",
+      extra: "西日や暑さが強いキッチンなら、スペーシア クールやペアマルチLow-Eのクールグリーンも見たい。",
     },
     {
       words: ["店舗", "店", "ショーケース", "陳列"],
